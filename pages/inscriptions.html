@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduManage — Inscriptions</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/crud.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/rtl.css">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <i class="fas fa-graduation-cap"></i>
+            <span>EduManage</span>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="sidebar-section">Menu</div>
+            <a href="../dashboard.html" class="sidebar-link">
+                <i class="fas fa-chart-pie"></i><span data-i18n="nav.dashboard">Tableau de bord</span>
+            </a>
+            <div class="sidebar-section">Gestion</div>
+            <a href="etudiants.html" class="sidebar-link">
+                <i class="fas fa-user-graduate"></i><span data-i18n="nav.etudiants">Étudiants</span>
+            </a>
+            <a href="enseignants.html" class="sidebar-link">
+                <i class="fas fa-chalkboard-user"></i><span data-i18n="nav.enseignants">Enseignants</span>
+            </a>
+            <a href="cours.html" class="sidebar-link">
+                <i class="fas fa-book"></i><span data-i18n="nav.cours">Cours</span>
+            </a>
+            <a href="notes.html" class="sidebar-link">
+                <i class="fas fa-clipboard-check"></i><span data-i18n="nav.notes">Notes</span>
+            </a>
+            <a href="inscriptions.html" class="sidebar-link active">
+                <i class="fas fa-file-signature"></i><span data-i18n="nav.inscriptions">Inscriptions</span>
+            </a>
+        </nav>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="main-content">
+
+        <header class="navbar-top">
+            <div class="navbar-left">
+                <button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
+                <h1 class="navbar-title" data-i18n="nav.inscriptions">Inscriptions</h1>
+            </div>
+            <div class="navbar-right">
+                <select class="lang-select-nav" id="langSelectNav">
+                    <option value="fr">FR</option>
+                    <option value="ar">AR</option>
+                    <option value="en">EN</option>
+                </select>
+                <button class="btn-icon" id="darkModeBtn"><i class="fas fa-moon"></i></button>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">A</div>
+                    <div class="user-details">
+                        <div class="user-name" id="userName">Admin</div>
+                        <div class="user-role" id="userRole">Administrateur</div>
+                    </div>
+                </div>
+                <button class="btn-icon" id="logoutBtn"><i class="fas fa-right-from-bracket"></i></button>
+            </div>
+        </header>
+
+        <main class="page-content">
+
+            <div class="page-header">
+                <div>
+                    <h2><i class="fas fa-file-signature me-2"></i>Liste des inscriptions</h2>
+                    <div class="subtitle">Total : <strong id="totalCount">0</strong></div>
+                </div>
+                <button class="btn btn-primary" id="addBtn">
+                    <i class="fas fa-plus me-1"></i>Nouvelle inscription
+                </button>
+            </div>
+
+            <!-- KPI -->
+            <div class="kpi-grid" style="margin-bottom:20px">
+                <div class="kpi-card kpi-courses">
+                    <div class="kpi-icon"><i class="fas fa-coins"></i></div>
+                    <div class="kpi-info">
+                        <div class="kpi-label">Total frais</div>
+                        <div class="kpi-value" id="kpiTotalFrais">0 DH</div>
+                        <div class="kpi-sub">Toutes inscriptions</div>
+                    </div>
+                </div>
+                <div class="kpi-card kpi-students">
+                    <div class="kpi-icon"><i class="fas fa-check-circle"></i></div>
+                    <div class="kpi-info">
+                        <div class="kpi-label">Payées</div>
+                        <div class="kpi-value" id="kpiPayes">0</div>
+                        <div class="kpi-sub">Statut Payé</div>
+                    </div>
+                </div>
+                <div class="kpi-card kpi-teachers">
+                    <div class="kpi-icon"><i class="fas fa-clock"></i></div>
+                    <div class="kpi-info">
+                        <div class="kpi-label">En attente</div>
+                        <div class="kpi-value" id="kpiAttente">0</div>
+                        <div class="kpi-sub">À régulariser</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-toolbar">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Rechercher étudiant, filière, ID...">
+                </div>
+                <select id="filterFiliere">
+                    <option value="all">Toutes les filières</option>
+                    <option value="Informatique">Informatique</option>
+                    <option value="Génie Civil">Génie Civil</option>
+                    <option value="Gestion">Gestion</option>
+                    <option value="Électromécanique">Électromécanique</option>
+                </select>
+                <select id="filterStatut">
+                    <option value="all">Tous les statuts</option>
+                    <option value="Payé">Payé</option>
+                    <option value="En attente">En attente</option>
+                    <option value="Annulé">Annulé</option>
+                </select>
+                <button class="btn btn-outline-secondary" id="resetFilters">
+                    <i class="fas fa-rotate"></i> Réinitialiser
+                </button>
+                <button class="btn btn-outline-success" id="exportCsvBtn">
+                    <i class="fas fa-file-csv"></i> CSV
+                </button>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th onclick="sortBy('id')">ID</th>
+                            <th onclick="sortBy('etudiantId')">Étudiant</th>
+                            <th onclick="sortBy('filiere')">Filière</th>
+                            <th onclick="sortBy('anneeAcademique')">Année</th>
+                            <th onclick="sortBy('frais')">Frais</th>
+                            <th onclick="sortBy('statut')">Statut</th>
+                            <th onclick="sortBy('dateInscription')">Date</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+
+                <div class="table-footer">
+                    <div id="paginationInfo">0 inscription</div>
+                    <div class="d-flex align-items-center gap-3">
+                        <select id="perPageSelect" class="form-select form-select-sm" style="width:auto">
+                            <option value="10">10 / page</option>
+                            <option value="25">25 / page</option>
+                            <option value="50">50 / page</option>
+                        </select>
+                        <nav><ul class="pagination pagination-sm mb-0" id="paginationControls"></ul></nav>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<!-- MODAL AJOUT / MODIFICATION -->
+<div class="modal fade" id="formModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="formModalTitle">
+                    <i class="fas fa-plus me-2"></i>Nouvelle inscription
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="inscriptionForm" novalidate>
+                    <input type="hidden" id="editId">
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Étudiant *</label>
+                            <select class="form-select" id="fEtudiantId" required>
+                                <option value="">-- Choisir un étudiant --</option>
+                            </select>
+                            <small class="error-message" id="errEtudiantId"></small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Filière *</label>
+                            <select class="form-select" id="fFiliere" required>
+                                <option value="">-- Choisir --</option>
+                                <option value="Informatique">Informatique</option>
+                                <option value="Génie Civil">Génie Civil</option>
+                                <option value="Gestion">Gestion</option>
+                                <option value="Électromécanique">Électromécanique</option>
+                            </select>
+                            <small class="error-message" id="errFiliere"></small>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Année académique *</label>
+                            <input type="text" class="form-control" id="fAnneeAcademique" placeholder="2025-2026" required>
+                            <small class="error-message" id="errAnneeAcademique"></small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Frais (DH) *</label>
+                            <input type="number" class="form-control" id="fFrais" min="0" step="100" required>
+                            <small class="error-message" id="errFrais"></small>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Statut *</label>
+                            <select class="form-select" id="fStatut" required>
+                                <option value="En attente">En attente</option>
+                                <option value="Payé">Payé</option>
+                                <option value="Annulé">Annulé</option>
+                            </select>
+                            <small class="error-message" id="errStatut"></small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Date d'inscription *</label>
+                            <input type="date" class="form-control" id="fDateInscription" required>
+                            <small class="error-message" id="errDateInscription"></small>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button class="btn btn-primary" id="saveInscriptionBtn">
+                    <i class="fas fa-save me-1"></i>Enregistrer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL SUPPRESSION -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title"><i class="fas fa-triangle-exclamation me-2"></i>Confirmer la suppression</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Voulez-vous vraiment supprimer l'inscription :</p>
+                <p class="fw-bold text-danger" id="deleteName"></p>
+                <p class="text-muted small">Cette action est irréversible.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button class="btn btn-danger" id="confirmDeleteBtn">Supprimer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script src="../js/storage.js"></script>
+<script src="../js/i18n.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/utils.js"></script>
+<script src="../js/main.js"></script>
+<script src="../js/entities/Inscription.js"></script>
+<script src="../js/crud/inscriptions.js"></script>
+</body>
+</html>

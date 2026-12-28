@@ -1,0 +1,53 @@
+{
+  "app": {
+    "name": "EduManage",
+    "tagline": "نظام تدبير التمدرس"
+  },
+  "auth": {
+    "subtitle": "نظام تدبير التمدرس",
+    "emailLabel": "البريد الإلكتروني",
+    "passwordLabel": "كلمة المرور",
+    "loginButton": "تسجيل الدخول",
+    "demoTitle": "حسابات تجريبية",
+    "errors": {
+      "emailRequired": "البريد الإلكتروني مطلوب",
+      "emailInvalid": "صيغة البريد الإلكتروني غير صحيحة",
+      "passwordRequired": "كلمة المرور مطلوبة",
+      "passwordShort": "كلمة المرور يجب أن تحتوي على 6 أحرف على الأقل",
+      "invalidCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة",
+      "genericError": "حدث خطأ، حاول مرة أخرى"
+    }
+  },
+  "nav": {
+    "dashboard": "لوحة التحكم",
+    "etudiants": "الطلاب",
+    "enseignants": "الأساتذة",
+    "cours": "الدروس",
+    "notes": "النقط",
+    "inscriptions": "التسجيلات",
+    "logout": "تسجيل الخروج",
+    "profile": "الملف الشخصي",
+    "settings": "الإعدادات"
+  },
+  "common": {
+    "add": "إضافة",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "view": "عرض",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "search": "بحث...",
+    "export": "تصدير",
+    "exportCSV": "تصدير CSV",
+    "exportPDF": "تصدير PDF",
+    "confirm": "تأكيد",
+    "close": "إغلاق",
+    "back": "رجوع",
+    "yes": "نعم",
+    "no": "لا",
+    "loading": "جاري التحميل...",
+    "noData": "لا توجد بيانات",
+    "actions": "الإجراءات",
+    "reset": "إعادة تعيين"
+  }
+}

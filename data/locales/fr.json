@@ -1,0 +1,53 @@
+{
+  "app": {
+    "name": "EduManage",
+    "tagline": "Système de Gestion de Scolarité"
+  },
+  "auth": {
+    "subtitle": "Système de Gestion de Scolarité",
+    "emailLabel": "Adresse email",
+    "passwordLabel": "Mot de passe",
+    "loginButton": "Se connecter",
+    "demoTitle": "Comptes de démonstration",
+    "errors": {
+      "emailRequired": "L'adresse email est obligatoire",
+      "emailInvalid": "Format d'email invalide",
+      "passwordRequired": "Le mot de passe est obligatoire",
+      "passwordShort": "Le mot de passe doit contenir au moins 6 caractères",
+      "invalidCredentials": "Email ou mot de passe incorrect",
+      "genericError": "Une erreur est survenue, réessayez"
+    }
+  },
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "etudiants": "Étudiants",
+    "enseignants": "Enseignants",
+    "cours": "Cours",
+    "notes": "Notes",
+    "inscriptions": "Inscriptions",
+    "logout": "Déconnexion",
+    "profile": "Profil",
+    "settings": "Paramètres"
+  },
+  "common": {
+    "add": "Ajouter",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "view": "Voir",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "search": "Rechercher...",
+    "export": "Exporter",
+    "exportCSV": "Exporter CSV",
+    "exportPDF": "Exporter PDF",
+    "confirm": "Confirmer",
+    "close": "Fermer",
+    "back": "Retour",
+    "yes": "Oui",
+    "no": "Non",
+    "loading": "Chargement...",
+    "noData": "Aucune donnée",
+    "actions": "Actions",
+    "reset": "Réinitialiser"
+  }
+}

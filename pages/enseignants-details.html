@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduManage — Détails Enseignant</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/crud.css">
+    <link rel="stylesheet" href="../css/rtl.css">
+</head>
+<body>
+
+<div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <i class="fas fa-graduation-cap"></i>
+            <span>EduManage</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="../dashboard.html" class="sidebar-link"><i class="fas fa-chart-pie"></i><span data-i18n="nav.dashboard">Tableau de bord</span></a>
+            <a href="etudiants.html" class="sidebar-link"><i class="fas fa-user-graduate"></i><span data-i18n="nav.etudiants">Étudiants</span></a>
+            <a href="enseignants.html" class="sidebar-link active"><i class="fas fa-chalkboard-user"></i><span data-i18n="nav.enseignants">Enseignants</span></a>
+            <a href="cours.html" class="sidebar-link"><i class="fas fa-book"></i><span data-i18n="nav.cours">Cours</span></a>
+            <a href="notes.html" class="sidebar-link"><i class="fas fa-clipboard-check"></i><span data-i18n="nav.notes">Notes</span></a>
+            <a href="inscriptions.html" class="sidebar-link"><i class="fas fa-file-signature"></i><span data-i18n="nav.inscriptions">Inscriptions</span></a>
+        </nav>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="main-content">
+        <header class="navbar-top">
+            <div class="navbar-left">
+                <button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
+                <h1 class="navbar-title">Détails Enseignant</h1>
+            </div>
+            <div class="navbar-right">
+                <select class="lang-select-nav" id="langSelectNav">
+                    <option value="fr">FR</option>
+                    <option value="ar">AR</option>
+                    <option value="en">EN</option>
+                </select>
+                <button class="btn-icon" id="darkModeBtn"><i class="fas fa-moon"></i></button>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">A</div>
+                    <div class="user-details">
+                        <div class="user-name" id="userName">Admin</div>
+                        <div class="user-role" id="userRole">Administrateur</div>
+                    </div>
+                </div>
+                <button class="btn-icon" id="logoutBtn"><i class="fas fa-right-from-bracket"></i></button>
+            </div>
+        </header>
+
+        <main class="page-content">
+
+            <div class="d-flex gap-2 mb-3 flex-wrap">
+                <a href="enseignants.html" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Retour
+                </a>
+                <button class="btn btn-outline-warning" id="editBtn">
+                    <i class="fas fa-pen me-1"></i>Modifier
+                </button>
+                <button class="btn btn-outline-danger" id="deleteBtn">
+                    <i class="fas fa-trash me-1"></i>Supprimer
+                </button>
+                <button class="btn btn-outline-primary ms-auto" id="exportPdfBtn">
+                    <i class="fas fa-file-pdf me-1"></i>Exporter PDF
+                </button>
+            </div>
+
+            <div class="profile-header" id="profileHeader">
+                <div class="profile-avatar" id="profileAvatar">?</div>
+                <div class="profile-info">
+                    <h2 id="profileName">—</h2>
+                    <p id="profileEmail">—</p>
+                    <p><span class="badge bg-light text-dark" id="profileStatut">—</span></p>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3><i class="fas fa-info-circle me-2"></i>Informations professionnelles</h3>
+                <div class="details-grid" id="detailsGrid"></div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script src="../js/storage.js"></script>
+<script src="../js/i18n.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/utils.js"></script>
+<script src="../js/main.js"></script>
+<script src="../js/entities/Enseignant.js"></script>
+<script>
+let enseignant = null;
+
+document.addEventListener('DOMContentLoaded', async () => {
+    await i18n.ready;
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+    if (!id) { window.location.href = 'enseignants.html'; return; }
+
+    const list = (storage.get('enseignants', []) || []).map(e => new Enseignant(e));
+    enseignant = list.find(e => e.id === id);
+    if (!enseignant) {
+        Swal.fire('Erreur', 'Enseignant introuvable', 'error').then(() => {
+            window.location.href = 'enseignants.html';
+        });
+        return;
+    }
+
+    render();
+    document.getElementById('editBtn').addEventListener('click', () => {
+        window.location.href = `enseignants.html?edit=${enseignant.id}`;
+    });
+    document.getElementById('deleteBtn').addEventListener('click', deleteEnseignant);
+    document.getElementById('exportPdfBtn').addEventListener('click', exportPDF);
+});
+
+function render() {
+    document.getElementById('profileAvatar').textContent = Utils.initials(enseignant.fullName);
+    document.getElementById('profileName').textContent = enseignant.fullName;
+    document.getElementById('profileEmail').textContent = enseignant.email;
+    document.getElementById('profileStatut').textContent = enseignant.statut;
+
+    const items = [
+        ['ID', enseignant.id],
+        ['Nom', enseignant.nom],
+        ['Prénom', enseignant.prenom],
+        ['Email', enseignant.email],
+        ['Téléphone', enseignant.telephone],
+        ['Spécialité', enseignant.specialite],
+        ['Grade', enseignant.grade],
+        ['Date d\'embauche', Utils.formatDate(enseignant.dateEmbauche)],
+        ['Ancienneté', enseignant.anciennete],
+        ['Statut', enseignant.statut]
+    ];
+
+    document.getElementById('detailsGrid').innerHTML = items.map(([label, value]) => `
+        <div class="details-item">
+            <div class="label">${label}</div>
+            <div class="value">${Utils.escapeHtml(String(value))}</div>
+        </div>
+    `).join('');
+}
+
+async function deleteEnseignant() {
+    const res = await Swal.fire({
+        title: 'Supprimer cet enseignant ?',
+        html: `<strong>${enseignant.fullName}</strong><br><small>Cette action est irréversible</small>`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        confirmButtonText: 'Supprimer',
+        cancelButtonText: 'Annuler'
+    });
+    if (!res.isConfirmed) return;
+
+    const list = storage.get('enseignants', []).filter(e => e.id !== enseignant.id);
+    storage.set('enseignants', list);
+    await Swal.fire('Supprimé !', 'Enseignant supprimé avec succès', 'success');
+    window.location.href = 'enseignants.html';
+}
+
+function exportPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    doc.setFontSize(20);
+    doc.setTextColor(102, 126, 234);
+    doc.text('EduManage — Fiche Enseignant', 20, 25);
+
+    doc.setFontSize(12);
+    doc.setTextColor(30, 41, 59);
+    doc.text(`Nom complet : ${enseignant.fullName}`, 20, 45);
+    doc.text(`ID : ${enseignant.id}`, 20, 55);
+    doc.text(`Email : ${enseignant.email}`, 20, 65);
+    doc.text(`Téléphone : ${enseignant.telephone}`, 20, 75);
+    doc.text(`Spécialité : ${enseignant.specialite}`, 20, 85);
+    doc.text(`Grade : ${enseignant.grade}`, 20, 95);
+    doc.text(`Date d'embauche : ${Utils.formatDate(enseignant.dateEmbauche)}`, 20, 105);
+    doc.text(`Ancienneté : ${enseignant.anciennete}`, 20, 115);
+    doc.text(`Statut : ${enseignant.statut}`, 20, 125);
+
+    doc.setFontSize(10);
+    doc.setTextColor(148, 163, 184);
+    doc.text(`Généré le ${new Date().toLocaleString('fr-FR')}`, 20, 285);
+
+    doc.save(`enseignant_${enseignant.id}.pdf`);
+}
+</script>
+</body>
+</html>

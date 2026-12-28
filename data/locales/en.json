@@ -1,0 +1,53 @@
+{
+  "app": {
+    "name": "EduManage",
+    "tagline": "School Management System"
+  },
+  "auth": {
+    "subtitle": "School Management System",
+    "emailLabel": "Email address",
+    "passwordLabel": "Password",
+    "loginButton": "Sign in",
+    "demoTitle": "Demo accounts",
+    "errors": {
+      "emailRequired": "Email address is required",
+      "emailInvalid": "Invalid email format",
+      "passwordRequired": "Password is required",
+      "passwordShort": "Password must be at least 6 characters",
+      "invalidCredentials": "Invalid email or password",
+      "genericError": "An error occurred, please try again"
+    }
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "etudiants": "Students",
+    "enseignants": "Teachers",
+    "cours": "Courses",
+    "notes": "Grades",
+    "inscriptions": "Enrollments",
+    "logout": "Logout",
+    "profile": "Profile",
+    "settings": "Settings"
+  },
+  "common": {
+    "add": "Add",
+    "edit": "Edit",
+    "delete": "Delete",
+    "view": "View",
+    "save": "Save",
+    "cancel": "Cancel",
+    "search": "Search...",
+    "export": "Export",
+    "exportCSV": "Export CSV",
+    "exportPDF": "Export PDF",
+    "confirm": "Confirm",
+    "close": "Close",
+    "back": "Back",
+    "yes": "Yes",
+    "no": "No",
+    "loading": "Loading...",
+    "noData": "No data",
+    "actions": "Actions",
+    "reset": "Reset"
+  }
+}
