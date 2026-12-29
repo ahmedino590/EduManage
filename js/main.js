@@ -1,23 +1,35 @@
-/**
- * main.js — Point d'entrée global EduManage
- */
-
 function getBasePath() {
     return window.location.pathname.includes('/pages/') ? '../' : '';
 }
 
-document.addEventListener('DOMContentLoaded', async () => {
-    console.log('🔧 [main.js] DOMContentLoaded');
+async function ensureSeedLoaded() {
+    const keys = ['classes', 'etudiants', 'enseignants', 'cours', 'notes', 'inscriptions'];
+    const hasAll = keys.every(k => storage.has(k) && Array.isArray(storage.get(k)) && storage.get(k).length > 0);
+    if (hasAll) return;
 
-    // Sécurité : si on est sur index.html, ne rien faire (géré par auth.js)
+    try {
+        const base = getBasePath();
+        const res = await fetch(base + 'data/seed.json');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const seed = await res.json();
+        keys.forEach(k => {
+            if (Array.isArray(seed[k])) storage.set(k, seed[k]);
+        });
+        console.log('✅ Seed chargé automatiquement');
+    } catch (e) {
+        console.error('❌ Seed non chargé:', e);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
     if (document.getElementById('loginForm')) return;
 
     if (!auth.isAuthenticated()) {
-        console.warn('🔧 [main.js] Non authentifié → redirection');
         window.location.href = getBasePath() + 'index.html';
         return;
     }
 
+    await ensureSeedLoaded();
     try { await i18n.ready; } catch (e) {}
 
     initUserInfo();
@@ -26,7 +38,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     initLogout();
     initDarkMode();
 
-    console.log('🔧 [main.js] Initialisation terminée');
+    Utils.applyRoleNavigation();
+
+    console.log('✅ [main.js] Initialisation terminée');
 });
 
 function initUserInfo() {
@@ -36,23 +50,32 @@ function initUserInfo() {
     const roleEl = document.getElementById('userRole');
     const avatarEl = document.getElementById('userAvatar');
     if (nameEl) nameEl.textContent = user.name || 'Utilisateur';
-    if (roleEl) roleEl.textContent = user.role === 'admin' ? 'Administrateur' : 'Utilisateur';
+    if (roleEl) {
+        const labels = { admin: 'Administrateur', teacher: 'Enseignant', student: 'Étudiant' };
+        roleEl.textContent = labels[user.role] || 'Utilisateur';
+    }
     if (avatarEl) avatarEl.textContent = Utils.initials(user.name || 'U');
 }
 
+/**
+ * Sidebar responsive : uniquement mobile (< 992px)
+ */
 function initSidebar() {
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('sidebarOverlay');
     const hamburger = document.getElementById('hamburger');
     if (!sidebar) return;
-    hamburger?.addEventListener('click', () => {
-        sidebar.classList.toggle('open');
-        overlay?.classList.toggle('active');
-    });
-    overlay?.addEventListener('click', () => {
-        sidebar.classList.remove('open');
-        overlay?.classList.remove('active');
-    });
+
+    if (window.innerWidth < 992) {
+        hamburger?.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+            overlay?.classList.toggle('active');
+        });
+        overlay?.addEventListener('click', () => {
+            sidebar.classList.remove('open');
+            overlay?.classList.remove('active');
+        });
+    }
 }
 
 function initLangSwitcher() {
@@ -107,7 +130,5 @@ function initDarkMode() {
 }
 
 function updateDarkIcon(btn, isDark) {
-    btn.innerHTML = isDark
-        ? '<i class="fas fa-sun"></i>'
-        : '<i class="fas fa-moon"></i>';
+    btn.innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
 }

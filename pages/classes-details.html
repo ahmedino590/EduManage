@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduManage — Détails Classe</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/crud.css">
+    <link rel="stylesheet" href="../css/rtl.css">
+</head>
+<body>
+<div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><i class="fas fa-graduation-cap"></i><span>EduManage</span></div>
+        <nav class="sidebar-nav">
+            <a href="../dashboard.html" class="sidebar-link"><i class="fas fa-chart-pie"></i><span data-i18n="nav.dashboard">Tableau de bord</span></a>
+            <a href="etudiants.html" class="sidebar-link"><i class="fas fa-user-graduate"></i><span data-i18n="nav.etudiants">Étudiants</span></a>
+            <a href="enseignants.html" class="sidebar-link"><i class="fas fa-chalkboard-user"></i><span data-i18n="nav.enseignants">Enseignants</span></a>
+            <a href="classes.html" class="sidebar-link active"><i class="fas fa-users-rectangle"></i><span>Classes</span></a>
+            <a href="cours.html" class="sidebar-link"><i class="fas fa-book"></i><span data-i18n="nav.cours">Cours</span></a>
+            <a href="notes.html" class="sidebar-link"><i class="fas fa-clipboard-check"></i><span data-i18n="nav.notes">Notes</span></a>
+            <a href="inscriptions.html" class="sidebar-link"><i class="fas fa-file-signature"></i><span data-i18n="nav.inscriptions">Inscriptions</span></a>
+        </nav>
+    </aside>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <div class="main-content">
+        <header class="navbar-top">
+            <div class="navbar-left"><button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button><h1 class="navbar-title">Détails Classe</h1></div>
+            <div class="navbar-right">
+                <select class="lang-select-nav" id="langSelectNav"><option value="fr">FR</option><option value="ar">AR</option><option value="en">EN</option></select>
+                <button class="btn-icon" id="darkModeBtn"><i class="fas fa-moon"></i></button>
+                <div class="user-info"><div class="user-avatar" id="userAvatar">A</div><div class="user-details"><div class="user-name" id="userName">Admin</div><div class="user-role" id="userRole">Administrateur</div></div></div>
+                <button class="btn-icon" id="logoutBtn"><i class="fas fa-right-from-bracket"></i></button>
+            </div>
+        </header>
+        <main class="page-content">
+            <div class="d-flex gap-2 mb-3 flex-wrap">
+                <a href="classes.html" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i>Retour</a>
+                <button class="btn btn-outline-warning" id="editBtn"><i class="fas fa-pen me-1"></i>Modifier</button>
+                <button class="btn btn-outline-danger" id="deleteBtn"><i class="fas fa-trash me-1"></i>Supprimer</button>
+                <button class="btn btn-outline-primary ms-auto" id="exportPdfBtn"><i class="fas fa-file-pdf me-1"></i>Exporter PDF</button>
+            </div>
+            <div class="profile-header"><div class="profile-avatar" id="profileAvatar">?</div><div class="profile-info"><h2 id="profileName">—</h2><p id="profileSub">—</p></div></div>
+            <div class="form-section"><h3><i class="fas fa-info-circle me-2"></i>Informations</h3><div class="details-grid" id="detailsGrid"></div></div>
+            <div class="form-section mt-3"><h3><i class="fas fa-users me-2"></i>Étudiants de la classe</h3><div id="etudiantsList" class="details-grid"></div></div>
+        </main>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../js/i18n.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/utils.js"></script>
+<script src="../js/main.js"></script>
+<script src="../js/entities/Classe.js"></script>
+<script>
+let classe = null;
+document.addEventListener('DOMContentLoaded', async () => {
+    await i18n.ready;
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+    if (!id) { location.href = 'classes.html'; return; }
+    const list = (storage.get('classes', []) || []).map(c => new Classe(c));
+    classe = list.find(c => c.id === id);
+    if (!classe) { Swal.fire('Erreur', 'Classe introuvable', 'error').then(() => location.href = 'classes.html'); return; }
+    render();
+    document.getElementById('editBtn').addEventListener('click', () => location.href = `classes.html?edit=${classe.id}`);
+    document.getElementById('deleteBtn').addEventListener('click', deleteClasse);
+    document.getElementById('exportPdfBtn').addEventListener('click', exportPDF);
+});
+function render() {
+    document.getElementById('profileAvatar').innerHTML = '<i class="fas fa-users-rectangle"></i>';
+    document.getElementById('profileName').textContent = classe.nom;
+    document.getElementById('profileSub').textContent = `${classe.niveau} — ${classe.filiere}`;
+    const etudiants = (storage.get('etudiants', []) || []).filter(e => e.classeId === classe.id);
+    const items = [['ID', classe.id], ['Nom', classe.nom], ['Niveau', classe.niveau], ['Filière', classe.filiere], ['Capacité', classe.capacite], ['Effectif', etudiants.length]];
+    document.getElementById('detailsGrid').innerHTML = items.map(([l, v]) => `<div class="details-item"><div class="label">${l}</div><div class="value">${Utils.escapeHtml(String(v))}</div></div>`).join('');
+    document.getElementById('etudiantsList').innerHTML = etudiants.length
+        ? etudiants.map(e => `<div class="details-item"><div class="label"><code>${e.id}</code></div><div class="value">${Utils.escapeHtml(e.prenom + ' ' + e.nom)}</div></div>`).join('')
+        : '<div class="text-muted">Aucun étudiant dans cette classe.</div>';
+}
+async function deleteClasse() {
+    const res = await Swal.fire({ title: 'Supprimer cette classe ?', html: `<strong>${classe.nom}</strong><br><small>Action irréversible</small>`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626', confirmButtonText: 'Supprimer', cancelButtonText: 'Annuler' });
+    if (!res.isConfirmed) return;
+    storage.set('classes', (storage.get('classes', []) || []).filter(c => c.id !== classe.id));
+    await Swal.fire('Supprimé !', 'Classe supprimée', 'success');
+    location.href = 'classes.html';
+}
+function exportPDF() {
+    const { jsPDF } = window.jspdf; const doc = new jsPDF();
+    doc.setFontSize(20); doc.setTextColor(102, 126, 234); doc.text('EduManage — Fiche Classe', 20, 25);
+    doc.setFontSize(12); doc.setTextColor(30, 41, 59);
+    doc.text(`Nom : ${classe.nom}`, 20, 45); doc.text(`ID : ${classe.id}`, 20, 55);
+    doc.text(`Niveau : ${classe.niveau}`, 20, 65); doc.text(`Filière : ${classe.filiere}`, 20, 75);
+    doc.text(`Capacité : ${classe.capacite}`, 20, 85);
+    doc.setFontSize(10); doc.setTextColor(148, 163, 184); doc.text(`Généré le ${new Date().toLocaleString('fr-FR')}`, 20, 285);
+    doc.save(`classe_${classe.id}.pdf`);
+}
+</script>
+</body>
+</html>
