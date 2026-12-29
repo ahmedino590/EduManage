@@ -17,3 +17,9 @@ Application web complète développée en **HTML5, CSS3 et JavaScript ES6+**.
 
 ```bash
 python -m http.server 8000
+
+
+🌐 **Site en ligne :** [https://ahmedino590.github.io/EduManage/](https://ahmedino590.github.io/EduManage/)
+
+# EduManage — Système de Gestion de Scolarité
+...
