@@ -63,6 +63,8 @@
 let classe = null;
 document.addEventListener('DOMContentLoaded', async () => {
     await i18n.ready;
+    if (Utils.isStudent()) { location.href = '../dashboard.html'; return; }
+    if (!Utils.isAdmin()) ['editBtn', 'deleteBtn'].forEach(b => document.getElementById(b).style.display = 'none');
     const params = new URLSearchParams(window.location.search);
     const id = params.get('id');
     if (!id) { location.href = 'classes.html'; return; }
@@ -86,7 +88,8 @@ function render() {
         : '<div class="text-muted">Aucun étudiant dans cette classe.</div>';
 }
 async function deleteClasse() {
-    const res = await Swal.fire({ title: 'Supprimer cette classe ?', html: `<strong>${classe.nom}</strong><br><small>Action irréversible</small>`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626', confirmButtonText: 'Supprimer', cancelButtonText: 'Annuler' });
+    if (!Utils.isAdmin() || Utils.bloquerSiLie('classes', new URLSearchParams(location.search).get('id'))) return;
+    const res = await Swal.fire({ title: 'Supprimer cette classe ?', html: `<strong>${Utils.escapeHtml(classe.nom)}</strong><br><small>Action irréversible</small>`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626', confirmButtonText: 'Supprimer', cancelButtonText: 'Annuler' });
     if (!res.isConfirmed) return;
     storage.set('classes', (storage.get('classes', []) || []).filter(c => c.id !== classe.id));
     await Swal.fire('Supprimé !', 'Classe supprimée', 'success');

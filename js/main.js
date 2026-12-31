@@ -1,18 +1,22 @@
+// js/main.js — Code commun aux pages : protection, données initiales, menu, langue et thème.
+// Donne le préfixe de chemin ("../" depuis le dossier pages).
 function getBasePath() {
     return window.location.pathname.includes('/pages/') ? '../' : '';
 }
 
+// Charge data/seed.json pour les listes qui n’existent pas encore.
 async function ensureSeedLoaded() {
     const keys = ['classes', 'etudiants', 'enseignants', 'cours', 'notes', 'inscriptions'];
-    const hasAll = keys.every(k => storage.has(k) && Array.isArray(storage.get(k)) && storage.get(k).length > 0);
-    if (hasAll) return;
+    // Une liste vide est valide : on ne charge que les clés absentes
+    const missing = keys.filter(k => !storage.has(k));
+    if (!missing.length) return;
 
     try {
         const base = getBasePath();
         const res = await fetch(base + 'data/seed.json');
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const seed = await res.json();
-        keys.forEach(k => {
+        missing.forEach(k => {
             if (Array.isArray(seed[k])) storage.set(k, seed[k]);
         });
         console.log('✅ Seed chargé automatiquement');
@@ -21,6 +25,7 @@ async function ensureSeedLoaded() {
     }
 }
 
+// Point d’entrée : exécuté quand la page est chargée.
 document.addEventListener('DOMContentLoaded', async () => {
     if (document.getElementById('loginForm')) return;
 
@@ -43,6 +48,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     console.log('✅ [main.js] Initialisation terminée');
 });
 
+// Affiche le nom, le rôle et les initiales de l’utilisateur connecté.
 function initUserInfo() {
     const user = auth.getCurrentUser();
     if (!user) return;
@@ -78,6 +84,7 @@ function initSidebar() {
     }
 }
 
+// Change la langue puis recharge la page.
 function initLangSwitcher() {
     const select = document.getElementById('langSelectNav');
     if (!select) return;
@@ -88,6 +95,7 @@ function initLangSwitcher() {
     });
 }
 
+// Demande confirmation puis déconnecte.
 function initLogout() {
     const btn = document.getElementById('logoutBtn');
     if (!btn) return;
@@ -116,6 +124,7 @@ function initLogout() {
     });
 }
 
+// Active le mode sombre et mémorise le choix.
 function initDarkMode() {
     const btn = document.getElementById('darkModeBtn');
     if (!btn) return;
@@ -129,6 +138,7 @@ function initDarkMode() {
     });
 }
 
+// Met à jour l’icône soleil / lune.
 function updateDarkIcon(btn, isDark) {
     btn.innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
 }

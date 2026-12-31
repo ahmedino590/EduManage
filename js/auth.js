@@ -1,6 +1,9 @@
+// js/auth.js — Authentification : comptes de démonstration, connexion, déconnexion et session.
 class AuthManager {
+    // Initialise l’objet avec les valeurs reçues ou par défaut.
     constructor() { this.usersKey = 'users'; this.sessionKey = 'session'; this.initDefaultUsers(); }
 
+    // Crée les comptes de démonstration.
     initDefaultUsers() {
         const existing = storage.get(this.usersKey);
         const hasRoles = existing && existing.some(u => u.role === 'teacher' || u.role === 'student');
@@ -13,6 +16,7 @@ class AuthManager {
         }
     }
 
+    // Vérifie l’email et le mot de passe puis ouvre la session.
     login(email, password) {
         try {
             const users = storage.get(this.usersKey, []);
@@ -24,15 +28,21 @@ class AuthManager {
         } catch (e) { return { success: false, message: 'Erreur interne' }; }
     }
 
+    // Ferme la session.
     logout() { storage.remove(this.sessionKey); }
+    // Retourne la session enregistrée.
     getSession() { return storage.get(this.sessionKey, null); }
+    // Indique si quelqu’un est connecté.
     isAuthenticated() { const s = this.getSession(); return !!(s && s.user); }
+    // Retourne l’utilisateur connecté.
     getCurrentUser() { const s = this.getSession(); return s ? s.user : null; }
+    // Envoie vers le tableau de bord si déjà connecté.
     redirectIfAuthenticated() { if (this.isAuthenticated()) window.location.href = 'dashboard.html'; }
 }
 
 const auth = new AuthManager();
 
+// Point d’entrée : exécuté quand la page est chargée.
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('loginForm');
     if (!form) return;

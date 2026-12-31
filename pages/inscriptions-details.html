@@ -107,6 +107,7 @@
 let inscription = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
+    if (!Utils.isAdmin()) { window.location.href = '../dashboard.html'; return; }
     await i18n.ready;
     const params = new URLSearchParams(window.location.search);
     const id = params.get('id');
@@ -161,7 +162,7 @@ function render() {
 async function deleteInscription() {
     const res = await Swal.fire({
         title: 'Supprimer cette inscription ?',
-        html: `<strong>${inscription.etudiantName}</strong><br>${inscription.filiere} — ${inscription.fraisFormatted}<br><small>Action irréversible</small>`,
+        html: `<strong>${Utils.escapeHtml(inscription.etudiantName)}</strong><br>${inscription.filiere} — ${inscription.fraisFormatted}<br><small>Action irréversible</small>`,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc2626',

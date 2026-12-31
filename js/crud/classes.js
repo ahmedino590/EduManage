@@ -1,10 +1,13 @@
+// js/crud/classes.js — Page « classes » : liste, recherche, filtres, tri, pagination, ajout, modification, suppression et export CSV.
 /**
  * classes.js — CRUD Classes avec filtrage par rôle
  */
 
+// État de la page : données, filtres, tri et pagination.
 let classesData = [], currentPage = 1, perPage = 10, sortField = 'nom', sortOrder = 'asc';
 let searchTerm = '', filterFiliere = 'all', filterNiveau = 'all', deleteTargetId = null, formModal = null;
 
+// Point d’entrée : exécuté quand la page est chargée.
 document.addEventListener('DOMContentLoaded', async () => {
     // Seul l'étudiant est bloqué
     if (Utils.isStudent()) {
@@ -26,10 +29,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     render();
 });
 
+// Enregistre la liste des classes.
 function saveClasses() {
     storage.set('classes', classesData.map(c => c.toJSON()));
 }
 
+// Ouvre le formulaire si l’URL contient ?add=1 ou ?edit=ID.
 function handleQueryParams() {
     if (!Utils.isAdmin()) return;
     const p = new URLSearchParams(location.search);
@@ -41,6 +46,7 @@ function handleQueryParams() {
     }
 }
 
+// Relie les filtres et le bouton de réinitialisation.
 function initFilters() {
     document.getElementById('filterFiliere')?.addEventListener('change', e => {
         filterFiliere = e.target.value;
@@ -65,6 +71,7 @@ function initFilters() {
     });
 }
 
+// Recherche avec un délai de 300 ms après la frappe.
 function initSearch() {
     const i = document.getElementById('searchInput');
     if (!i) return;
@@ -75,6 +82,7 @@ function initSearch() {
     }, 300));
 }
 
+// Gère le nombre de lignes par page.
 function initPagination() {
     const s = document.getElementById('perPageSelect');
     if (!s) return;
@@ -85,6 +93,7 @@ function initPagination() {
     });
 }
 
+// Retourne la liste filtrée et triée.
 function getFiltered() {
     let base = classesData;
 
@@ -117,6 +126,7 @@ function getFiltered() {
     return list;
 }
 
+// Actualise le tableau, la pagination et le compteur.
 function render() {
     const f = getFiltered();
     const total = f.length;
@@ -129,6 +139,7 @@ function render() {
     renderCount(total);
 }
 
+// Construit les lignes du tableau HTML.
 function renderTable(items) {
     const tb = document.getElementById('tableBody');
     if (!tb) return;
@@ -166,6 +177,7 @@ function renderTable(items) {
     }).join('');
 }
 
+// Construit les boutons de pages.
 function renderPagination(total, tp) {
     const i = document.getElementById('paginationInfo');
     const c = document.getElementById('paginationControls');
@@ -190,11 +202,13 @@ function renderPagination(total, tp) {
     c.innerHTML = h;
 }
 
+// Affiche le nombre total de résultats.
 function renderCount(t) {
     const e = document.getElementById('totalCount');
     if (e) e.textContent = t;
 }
 
+// Change de page si le numéro est valide.
 function goToPage(p) {
     const tp = Math.max(1, Math.ceil(getFiltered().length / perPage));
     if (p < 1 || p > tp) return;
@@ -202,22 +216,26 @@ function goToPage(p) {
     render();
 }
 
+// Trie par colonne ; un second clic inverse l’ordre.
 function sortBy(f) {
     if (sortField === f) sortOrder = sortOrder === 'asc' ? 'desc' : 'asc';
     else { sortField = f; sortOrder = 'asc'; }
     render();
 }
 
+// Ouvre la page de détails.
 function viewClasse(id) {
     location.href = `classes-details.html?id=${id}`;
 }
 
+// Ouvre le formulaire de modification.
 function editClasse(id) {
     if (!Utils.isAdmin()) return;
     const c = classesData.find(x => x.id === id);
     if (c) openFormModal(c);
 }
 
+// Prépare la fenêtre du formulaire et la validation en direct.
 function initForm() {
     const m = document.getElementById('formModal');
     if (!m) return;
@@ -237,6 +255,7 @@ function initForm() {
     });
 }
 
+// Ouvre le formulaire vide (ajout) ou rempli (modification).
 function openFormModal(c) {
     if (!Utils.isAdmin()) return;
     const t = document.getElementById('formModalTitle');
@@ -260,11 +279,13 @@ function openFormModal(c) {
     formModal.show();
 }
 
+// Efface les messages d’erreur du formulaire.
 function clearErrors() {
     document.querySelectorAll('.error-message').forEach(e => e.textContent = '');
     document.querySelectorAll('.form-control,.form-select').forEach(e => e.classList.remove('is-invalid','is-valid'));
 }
 
+// Vérifie un champ et affiche son erreur.
 function validateField() {
     const id = this.id, v = this.value.trim(), e = document.getElementById('err' + id.replace('f',''));
     let err = '';
@@ -278,6 +299,7 @@ function validateField() {
     return !err;
 }
 
+// Valide le formulaire puis ajoute ou modifie l’élément.
 function saveForm() {
     if (!Utils.isAdmin()) return;
     const fs = ['fNom','fNiveau','fFiliere','fCapacite'];
@@ -309,7 +331,8 @@ function saveForm() {
     showToast(eid ? 'Classe modifiée !' : 'Classe créée !', 'success');
 }
 
-function askDelete(id) {
+// Demande confirmation avant de supprimer.
+function askDelete(id) { if (Utils.bloquerSiLie('classes', id)) return;
     if (!Utils.isAdmin()) return;
     deleteTargetId = id;
     const c = classesData.find(x => x.id === id);
@@ -318,6 +341,7 @@ function askDelete(id) {
     new bootstrap.Modal(document.getElementById('deleteModal')).show();
 }
 
+// Supprime l’élément après confirmation.
 function initDeleteModal() {
     document.getElementById('confirmDeleteBtn')?.addEventListener('click', () => {
         if (!Utils.isAdmin() || !deleteTargetId) return;
@@ -330,6 +354,7 @@ function initDeleteModal() {
     });
 }
 
+// Télécharge la liste filtrée au format CSV.
 function initExportCSV() {
     document.getElementById('exportCsvBtn')?.addEventListener('click', () => {
         const f = getFiltered();
@@ -346,6 +371,7 @@ function initExportCSV() {
     });
 }
 
+// Affiche une courte notification.
 function showToast(m, t = 'success') {
     if (typeof Swal !== 'undefined') {
         Swal.fire({ toast: true, position: 'top-end', icon: t, title: m, showConfirmButton: false, timer: 2500 });

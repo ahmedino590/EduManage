@@ -1,6 +1,10 @@
+// js/dashboard.js — Tableau de bord : indicateurs (KPI), filtres et graphiques selon le rôle.
+// État de la page : données, filtres, tri et pagination.
 let charts = {};
+// État de la page : données, filtres, tri et pagination.
 let dashboardData = { etudiants: [], enseignants: [], cours: [], notes: [], inscriptions: [], classes: [] };
 
+// Point d’entrée : exécuté quand la page est chargée.
 document.addEventListener('DOMContentLoaded', async () => {
     try {
         if (typeof i18n !== 'undefined' && i18n.ready) await i18n.ready;
@@ -11,6 +15,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     bindFilters();
 });
 
+// Attend le chargement de la bibliothèque Chart.js.
 function waitForChart() {
     return new Promise((resolve) => {
         let tries = 0;
@@ -23,6 +28,7 @@ function waitForChart() {
     });
 }
 
+// Redessine le tableau de bord quand un filtre change.
 function bindFilters() {
     document.getElementById('filterPeriod')?.addEventListener('change', () => renderAll(dashboardData));
     document.getElementById('filterFiliere')?.addEventListener('change', () => renderAll(dashboardData));
@@ -33,6 +39,7 @@ function bindFilters() {
     });
 }
 
+// Lit les données et ne garde que celles autorisées pour le rôle.
 async function loadData() {
     const keys = ['classes','etudiants','enseignants','cours','notes','inscriptions'];
     let data = {};
@@ -78,6 +85,7 @@ async function loadData() {
     return data;
 }
 
+// Filtre les données par période et par filière.
 function applyFilters(data) {
     const period = document.getElementById('filterPeriod')?.value || 'all';
     const filiere = document.getElementById('filterFiliere')?.value || 'all';
@@ -111,12 +119,14 @@ function applyFilters(data) {
     };
 }
 
+// Actualise les indicateurs et les graphiques.
 function renderAll(data) {
     const filtered = applyFilters(data);
     renderKPIs(filtered);
     renderCharts(filtered);
 }
 
+// Affiche les chiffres clés et cache ceux non autorisés.
 function renderKPIs(data) {
     const role = Utils.getRole();
 
@@ -148,9 +158,11 @@ function renderKPIs(data) {
     }
 }
 
+// Écrit une valeur dans un élément de la page.
 function setText(id, v) { const e = document.getElementById(id); if (e) e.textContent = v; }
 const COLORS = ['#667eea','#f59e0b','#10b981','#0ea5e9','#ec4899','#8b5cf6','#ef4444','#14b8a6'];
 
+// Choisit les graphiques selon le rôle.
 function renderCharts(data) {
     if (typeof Chart === 'undefined') return;
     const role = Utils.getRole();
@@ -204,6 +216,7 @@ function renderCharts(data) {
 }
 
 // ==== GRAPHIQUES COMPLETS ADMIN ====
+// Prépare les graphiques de l’administrateur.
 function renderAdminCharts(data) {
     const classesMap = Object.fromEntries((storage.get('classes', []) || []).map(c => [c.id, c]));
 
@@ -280,6 +293,7 @@ function renderAdminCharts(data) {
     }, { scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } });
 }
 
+// Crée (ou recrée) un graphique Chart.js.
 function drawChart(canvasId, type, data, extraOptions = {}) {
     const canvas = document.getElementById(canvasId); if (!canvas) return;
     if (charts[canvasId]) charts[canvasId].destroy();

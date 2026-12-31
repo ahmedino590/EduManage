@@ -63,6 +63,7 @@
 let etudiant = null;
 document.addEventListener('DOMContentLoaded', async () => {
     await i18n.ready;
+    if (!Utils.isAdmin()) { location.href = '../dashboard.html'; return; }
     const id = new URLSearchParams(location.search).get('id');
     if (!id) { location.href = 'etudiants.html'; return; }
     const list = (storage.get('etudiants', []) || []).map(e => new Etudiant(e));
@@ -83,7 +84,8 @@ function render() {
     document.getElementById('detailsGrid').innerHTML = items.map(([l, v]) => `<div class="details-item"><div class="label">${l}</div><div class="value">${Utils.escapeHtml(String(v))}</div></div>`).join('');
 }
 async function deleteEtudiant() {
-    const r = await Swal.fire({ title: 'Supprimer ?', html: `<strong>${etudiant.fullName}</strong>`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626', confirmButtonText: 'Supprimer', cancelButtonText: 'Annuler' });
+    if (!Utils.isAdmin() || Utils.bloquerSiLie('etudiants', new URLSearchParams(location.search).get('id'))) return;
+    const r = await Swal.fire({ title: 'Supprimer ?', html: `<strong>${Utils.escapeHtml(etudiant.fullName)}</strong>`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626', confirmButtonText: 'Supprimer', cancelButtonText: 'Annuler' });
     if (!r.isConfirmed) return;
     storage.set('etudiants', (storage.get('etudiants', []) || []).filter(e => e.id !== etudiant.id));
     await Swal.fire('Supprimé !', '', 'success');

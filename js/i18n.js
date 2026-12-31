@@ -1,3 +1,4 @@
+// js/i18n.js — Traduction en français, arabe (droite à gauche) et anglais.
 /**
  * i18n.js — Internationalisation EduManage
  * 3 langues : fr (défaut), ar (RTL), en
@@ -5,6 +6,7 @@
  */
 
 class I18nManager {
+    // Initialise l’objet avec les valeurs reçues ou par défaut.
     constructor() {
         this.defaultLang = 'fr';
         this.supportedLangs = ['fr', 'ar', 'en'];

@@ -1,4 +1,7 @@
+// js/entities/Etudiant.js — Modèle qui représente un étudiant : ses propriétés et sa conversion pour l’enregistrement.
+// Classe du modèle « Etudiant ».
 class Etudiant {
+    // Initialise l’objet avec les valeurs reçues ou par défaut.
     constructor(data = {}) {
         this.id            = data.id            || Utils.generateId('ETU');
         this.nom           = data.nom           || '';
@@ -12,12 +15,15 @@ class Etudiant {
         this.statut        = data.statut        || 'Actif';
         this.dateInscription = data.dateInscription || new Date().toISOString().slice(0, 10);
     }
+    // Prénom et nom réunis.
     get fullName() { return `${this.prenom} ${this.nom}`.trim(); }
+    // Nom de la classe liée.
     get classeName() {
         const list = storage.get('classes', []) || [];
         const c = list.find(x => x.id === this.classeId);
         return c ? c.nom : 'Non assignée';
     }
+    // Retourne les erreurs de saisie.
     validate() {
         const e = {};
         if (!this.nom.trim() || this.nom.trim().length < 2) e.nom = 'Nom obligatoire';
@@ -29,8 +35,10 @@ class Etudiant {
         if (!this.adresse.trim()) e.adresse = 'Adresse obligatoire';
         return e;
     }
+    // Convertit l’objet en données simples à enregistrer.
     toJSON() {
         return { id: this.id, nom: this.nom, prenom: this.prenom, email: this.email, dateNaissance: this.dateNaissance, genre: this.genre, telephone: this.telephone, adresse: this.adresse, classeId: this.classeId, statut: this.statut, dateInscription: this.dateInscription };
     }
+    // Recrée un objet à partir des données.
     static fromJSON(json) { return new Etudiant(json); }
 }

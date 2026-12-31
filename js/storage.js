@@ -1,3 +1,4 @@
+// js/storage.js — Accès centralisé au localStorage (la « base de données » du projet).
 /**
  * StorageManager — Gestion centralisée du localStorage
  * Classe ES6 (bonus POO)
@@ -5,6 +6,7 @@
  */
 
 class StorageManager {
+    // Initialise l’objet avec les valeurs reçues ou par défaut.
     constructor(prefix = 'edumanage_') {
         this.prefix = prefix;
     }

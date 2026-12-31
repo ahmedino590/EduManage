@@ -108,6 +108,7 @@ let cours = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
     await i18n.ready;
+    if (!Utils.isAdmin()) ['editBtn', 'deleteBtn'].forEach(b => document.getElementById(b).style.display = 'none');
     const params = new URLSearchParams(window.location.search);
     const id = params.get('id');
     if (!id) { window.location.href = 'cours.html'; return; }
@@ -155,6 +156,7 @@ function render() {
 }
 
 async function deleteCours() {
+    if (!Utils.isAdmin() || Utils.bloquerSiLie('cours', new URLSearchParams(location.search).get('id'))) return;
     const res = await Swal.fire({
         title: 'Supprimer ce cours ?',
         html: `<strong>${cours.code} — ${cours.intitule}</strong><br><small>Cette action est irréversible</small>`,

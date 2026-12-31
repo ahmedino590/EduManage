@@ -1,6 +1,9 @@
+// js/crud/cours.js — Page « cours » : liste, recherche, filtres, tri, pagination, ajout, modification, suppression et export CSV.
+// État de la page : données, filtres, tri et pagination.
 let coursData = [], currentPage = 1, perPage = 10, sortField = 'code', sortOrder = 'asc';
 let searchTerm = '', filterSemestre = 'all', filterClasse = 'all', deleteTargetId = null, formModal = null;
 
+// Point d’entrée : exécuté quand la page est chargée.
 document.addEventListener('DOMContentLoaded', async () => {
     await i18n.ready;
     coursData = (storage.get('cours', []) || []).map(c => new Cours(c));
@@ -8,15 +11,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     initFilters(); initSearch(); initPagination(); initForm(); initDeleteModal(); initExportCSV(); handleQueryParams(); render();
 });
 
+// Enregistre la liste des cours.
 function saveCours() { storage.set('cours', coursData.map(c => c.toJSON())); }
 
+// Remplit le filtre des classes.
 function populateFilterClasse() {
     const s = document.getElementById('filterClasse'); if (!s) return;
     const list = storage.get('classes', []) || [];
     s.innerHTML = '<option value="all">Toutes les classes</option>' +
-        list.map(c => `<option value="${c.id}">${c.nom}</option>`).join('');
+        list.map(c => `<option value="${c.id}">${Utils.escapeHtml(c.nom)}</option>`).join('');
 }
 
+// Ouvre le formulaire si l’URL contient ?add=1 ou ?edit=ID.
 function handleQueryParams() {
     if (!Utils.isAdmin()) return;
     const p = new URLSearchParams(location.search);
@@ -24,6 +30,7 @@ function handleQueryParams() {
     const id = p.get('edit'); if (id) { const c = coursData.find(x => x.id === id); if (c) openFormModal(c); }
 }
 
+// Relie les filtres et le bouton de réinitialisation.
 function initFilters() {
     document.getElementById('filterSemestre')?.addEventListener('change', e => { filterSemestre = e.target.value; currentPage = 1; render(); });
     document.getElementById('filterClasse')?.addEventListener('change', e => { filterClasse = e.target.value; currentPage = 1; render(); });
@@ -36,16 +43,19 @@ function initFilters() {
     });
 }
 
+// Recherche avec un délai de 300 ms après la frappe.
 function initSearch() {
     const i = document.getElementById('searchInput'); if (!i) return;
     i.addEventListener('input', Utils.debounce(e => { searchTerm = e.target.value.trim().toLowerCase(); currentPage = 1; render(); }, 300));
 }
 
+// Gère le nombre de lignes par page.
 function initPagination() {
     const s = document.getElementById('perPageSelect'); if (!s) return;
     s.addEventListener('change', e => { perPage = Number(e.target.value); currentPage = 1; render(); });
 }
 
+// Retourne la liste filtrée et triée.
 function getFiltered() {
     let base = coursData;
 
@@ -78,6 +88,7 @@ function getFiltered() {
     return list;
 }
 
+// Actualise le tableau, la pagination et le compteur.
 function render() {
     const f = getFiltered(), total = f.length, tp = Math.max(1, Math.ceil(total / perPage));
     if (currentPage > tp) currentPage = tp;
@@ -85,6 +96,7 @@ function render() {
     renderTable(f.slice(st, st + perPage)); renderPagination(total, tp); renderCount(total);
 }
 
+// Construit les lignes du tableau HTML.
 function renderTable(items) {
     const tb = document.getElementById('tableBody'); if (!tb) return;
     if (!items.length) { tb.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-muted">Aucun cours trouvé</td></tr>`; return; }
@@ -107,6 +119,7 @@ function renderTable(items) {
         </tr>`).join('');
 }
 
+// Construit les boutons de pages.
 function renderPagination(total, tp) {
     const i = document.getElementById('paginationInfo'), c = document.getElementById('paginationControls');
     if (i) i.textContent = `${total} cours — Page ${currentPage}/${tp}`; if (!c) return;
@@ -119,12 +132,18 @@ function renderPagination(total, tp) {
     c.innerHTML = h;
 }
 
+// Affiche le nombre total de résultats.
 function renderCount(t) { const e = document.getElementById('totalCount'); if (e) e.textContent = t; }
+// Change de page si le numéro est valide.
 function goToPage(p) { const tp = Math.max(1, Math.ceil(getFiltered().length / perPage)); if (p < 1 || p > tp) return; currentPage = p; render(); }
+// Trie par colonne ; un second clic inverse l’ordre.
 function sortBy(f) { if (sortField === f) sortOrder = sortOrder === 'asc' ? 'desc' : 'asc'; else { sortField = f; sortOrder = 'asc'; } render(); }
+// Ouvre la page de détails.
 function viewCours(id) { location.href = `cours-details.html?id=${id}`; }
+// Ouvre le formulaire de modification.
 function editCours(id) { if (!Utils.isAdmin() && !Utils.isTeacher()) return; const c = coursData.find(x => x.id === id); if (c) openFormModal(c); }
 
+// Prépare la fenêtre du formulaire et la validation en direct.
 function initForm() {
     const m = document.getElementById('formModal'); if (!m) return; formModal = new bootstrap.Modal(m);
     if (Utils.isAdmin()) {
@@ -139,6 +158,7 @@ function initForm() {
     });
 }
 
+// Ouvre le formulaire vide (ajout) ou rempli (modification).
 function openFormModal(c) {
     if (!Utils.isAdmin()) return;
     const t = document.getElementById('formModalTitle'), id = document.getElementById('editId');
@@ -156,20 +176,24 @@ function openFormModal(c) {
     formModal.show();
 }
 
+// Remplit la liste des enseignants.
 function populateEnseignantSelect() {
     const s = document.getElementById('fEnseignantId'); if (!s) return;
     const list = storage.get('enseignants', []) || [];
-    s.innerHTML = '<option value="">-- Enseignant --</option>' + list.map(e => `<option value="${e.id}">${e.prenom} ${e.nom}</option>`).join('');
+    s.innerHTML = '<option value="">-- Enseignant --</option>' + list.map(e => `<option value="${e.id}">${Utils.escapeHtml(e.prenom)} ${Utils.escapeHtml(e.nom)}</option>`).join('');
 }
 
+// Remplit la liste des classes.
 function populateClasseSelect() {
     const s = document.getElementById('fClasseId'); if (!s) return;
     const list = storage.get('classes', []) || [];
-    s.innerHTML = '<option value="">-- Classe --</option>' + list.map(c => `<option value="${c.id}">${c.nom}</option>`).join('');
+    s.innerHTML = '<option value="">-- Classe --</option>' + list.map(c => `<option value="${c.id}">${Utils.escapeHtml(c.nom)}</option>`).join('');
 }
 
+// Efface les messages d’erreur du formulaire.
 function clearErrors() { document.querySelectorAll('.error-message').forEach(e => e.textContent = ''); document.querySelectorAll('.form-control,.form-select').forEach(e => e.classList.remove('is-invalid','is-valid')); }
 
+// Vérifie un champ et affiche son erreur.
 function validateField() {
     const id = this.id, v = this.value.trim(), e = document.getElementById('err' + id.replace('f',''));
     let err = '';
@@ -182,6 +206,7 @@ function validateField() {
     if (e) e.textContent = err; this.classList.toggle('is-invalid', !!err); this.classList.toggle('is-valid', !err && v.length > 0); return !err;
 }
 
+// Valide le formulaire puis ajoute ou modifie l’élément.
 function saveForm() {
     if (!Utils.isAdmin()) return;
     const fs = ['fCode','fIntitule','fCredits','fCoefficient','fEnseignantId','fClasseId','fSemestre','fHeures']; let ok = true;
@@ -198,8 +223,10 @@ function saveForm() {
     saveCours(); formModal.hide(); render(); showToast(eid ? 'Cours modifié !' : 'Cours créé !', 'success');
 }
 
-function askDelete(id) { if (!Utils.isAdmin()) return; deleteTargetId = id; const c = coursData.find(x => x.id === id); if (!c) return; document.getElementById('deleteName').textContent = c.code + ' — ' + c.intitule; new bootstrap.Modal(document.getElementById('deleteModal')).show(); }
+// Demande confirmation avant de supprimer.
+function askDelete(id) { if (Utils.bloquerSiLie('cours', id)) return; if (!Utils.isAdmin()) return; deleteTargetId = id; const c = coursData.find(x => x.id === id); if (!c) return; document.getElementById('deleteName').textContent = c.code + ' — ' + c.intitule; new bootstrap.Modal(document.getElementById('deleteModal')).show(); }
 
+// Supprime l’élément après confirmation.
 function initDeleteModal() {
     document.getElementById('confirmDeleteBtn')?.addEventListener('click', () => {
         if (!Utils.isAdmin() || !deleteTargetId) return;
@@ -208,6 +235,7 @@ function initDeleteModal() {
     });
 }
 
+// Télécharge la liste filtrée au format CSV.
 function initExportCSV() {
     document.getElementById('exportCsvBtn')?.addEventListener('click', () => {
         const f = getFiltered(); const h = ['ID','Code','Intitulé','Crédits','Coef','Enseignant','Classe','Semestre'];
@@ -219,4 +247,5 @@ function initExportCSV() {
     });
 }
 
+// Affiche une courte notification.
 function showToast(m, t = 'success') { if (typeof Swal !== 'undefined') Swal.fire({ toast: true, position: 'top-end', icon: t, title: m, showConfirmButton: false, timer: 2500 }); else alert(m); }

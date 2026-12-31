@@ -121,6 +121,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
     }
 
+    // Contrôle des droits selon le rôle
+    const coursDuProf = (storage.get('cours', []) || []).some(c => c.id === note.coursId && c.enseignantId === Utils.getEnseignantId());
+    const canView = Utils.isAdmin()
+        || (Utils.isTeacher() && coursDuProf)
+        || (Utils.isStudent() && note.etudiantId === Utils.getEtudiantId());
+    if (!canView) { window.location.href = 'notes.html'; return; }
+    if (Utils.isStudent()) document.getElementById('editBtn').style.display = 'none';
+    if (!Utils.isAdmin()) document.getElementById('deleteBtn').style.display = 'none';
+
     render();
     document.getElementById('editBtn').addEventListener('click', () => {
         window.location.href = `notes.html?edit=${note.id}`;
@@ -159,9 +168,10 @@ function render() {
 }
 
 async function deleteNote() {
+    if (!Utils.isAdmin()) return;
     const res = await Swal.fire({
         title: 'Supprimer cette note ?',
-        html: `<strong>${note.etudiantName}</strong><br>${note.coursName} — ${note.note}/20<br><small>Action irréversible</small>`,
+        html: `<strong>${Utils.escapeHtml(note.etudiantName)}</strong><br>${Utils.escapeHtml(note.coursName)} — ${note.note}/20<br><small>Action irréversible</small>`,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc2626',

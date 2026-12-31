@@ -108,6 +108,7 @@ let enseignant = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
     await i18n.ready;
+    if (!Utils.isAdmin()) { location.href = '../dashboard.html'; return; }
     const params = new URLSearchParams(window.location.search);
     const id = params.get('id');
     if (!id) { window.location.href = 'enseignants.html'; return; }
@@ -157,9 +158,10 @@ function render() {
 }
 
 async function deleteEnseignant() {
+    if (!Utils.isAdmin() || Utils.bloquerSiLie('enseignants', new URLSearchParams(location.search).get('id'))) return;
     const res = await Swal.fire({
         title: 'Supprimer cet enseignant ?',
-        html: `<strong>${enseignant.fullName}</strong><br><small>Cette action est irréversible</small>`,
+        html: `<strong>${Utils.escapeHtml(enseignant.fullName)}</strong><br><small>Cette action est irréversible</small>`,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc2626',

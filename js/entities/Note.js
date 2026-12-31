@@ -1,4 +1,7 @@
+// js/entities/Note.js — Modèle qui représente une note : ses propriétés et sa conversion pour l’enregistrement.
+// Classe du modèle « Note ».
 class Note {
+    // Initialise l’objet avec les valeurs reçues ou par défaut.
     constructor(data = {}) {
         this.id          = data.id          || Utils.generateId('NOT');
         this.etudiantId  = data.etudiantId  || '';
@@ -8,16 +11,19 @@ class Note {
         this.date        = data.date        || new Date().toISOString().slice(0, 10);
         this.coefficient = data.coefficient ?? 1;
     }
+    // Nom de l’étudiant lié.
     get etudiantName() {
         const list = storage.get('etudiants', []) || [];
         const e = list.find(x => x.id === this.etudiantId);
         return e ? `${e.prenom} ${e.nom}` : 'Étudiant inconnu';
     }
+    // Code et titre du cours lié.
     get coursName() {
         const list = storage.get('cours', []) || [];
         const c = list.find(x => x.id === this.coursId);
         return c ? `${c.code} — ${c.intitule}` : 'Cours inconnu';
     }
+    // Couleur selon la note.
     get color() {
         const n = Number(this.note);
         if (n >= 16) return '#16a34a';
@@ -25,6 +31,7 @@ class Note {
         if (n >= 10) return '#f59e0b';
         return '#dc2626';
     }
+    // Mention selon la note.
     get mention() {
         const n = Number(this.note);
         if (n >= 16) return 'Très bien';
@@ -33,6 +40,7 @@ class Note {
         if (n >= 10) return 'Passable';
         return 'Insuffisant';
     }
+    // Retourne les erreurs de saisie.
     validate() {
         const e = {};
         if (!this.etudiantId) e.etudiantId = 'Étudiant obligatoire';
@@ -44,6 +52,8 @@ class Note {
         if (!this.coefficient || Number(this.coefficient) < 1) e.coefficient = 'Min 1';
         return e;
     }
+    // Convertit l’objet en données simples à enregistrer.
     toJSON() { return { id: this.id, etudiantId: this.etudiantId, coursId: this.coursId, note: Number(this.note), type: this.type, date: this.date, coefficient: Number(this.coefficient) }; }
+    // Recrée un objet à partir des données.
     static fromJSON(json) { return new Note(json); }
 }
