@@ -1,6 +1,7 @@
 // js/main.js — Code commun aux pages : protection, données initiales, menu, langue et thème.
 // Donne le préfixe de chemin ("../" depuis le dossier pages).
 function getBasePath() {
+    // Les pages du dossier /pages/ doivent remonter d'un niveau (../) pour trouver js/, css/ et data/.
     return window.location.pathname.includes('/pages/') ? '../' : '';
 }
 
@@ -13,6 +14,7 @@ async function ensureSeedLoaded() {
 
     try {
         const base = getBasePath();
+        // Stratégie hybride : premier chargement depuis le fichier JSON, ensuite tout se lit et s'écrit dans le localStorage.
         const res = await fetch(base + 'data/seed.json');
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const seed = await res.json();
@@ -29,12 +31,14 @@ async function ensureSeedLoaded() {
 document.addEventListener('DOMContentLoaded', async () => {
     if (document.getElementById('loginForm')) return;
 
+    // Protection des pages : sans session on renvoie vers la page de connexion.
     if (!auth.isAuthenticated()) {
         window.location.href = getBasePath() + 'index.html';
         return;
     }
 
     await ensureSeedLoaded();
+    // On attend que les traductions soient chargées avant d'initialiser la barre du haut et le menu.
     try { await i18n.ready; } catch (e) {}
 
     initUserInfo();
@@ -57,6 +61,7 @@ function initUserInfo() {
     const avatarEl = document.getElementById('userAvatar');
     if (nameEl) nameEl.textContent = user.name || 'Utilisateur';
     if (roleEl) {
+        // Objet de correspondance : rôle technique → libellé affiché.
         const labels = { admin: 'Administrateur', teacher: 'Enseignant', student: 'Étudiant' };
         roleEl.textContent = labels[user.role] || 'Utilisateur';
     }
@@ -73,6 +78,7 @@ function initSidebar() {
     if (!sidebar) return;
 
     if (window.innerWidth < 992) {
+        // « ?. » (chaînage optionnel) : addEventListener n'est appelé que si l'élément existe.
         hamburger?.addEventListener('click', () => {
             sidebar.classList.toggle('open');
             overlay?.classList.toggle('active');
@@ -89,6 +95,7 @@ function initLangSwitcher() {
     const select = document.getElementById('langSelectNav');
     if (!select) return;
     select.value = i18n.getLang();
+    // setLang enregistre la langue et charge son JSON ; le rechargement réapplique les textes et la direction (RTL/LTR).
     select.addEventListener('change', async (e) => {
         await i18n.setLang(e.target.value);
         window.location.reload();
@@ -107,6 +114,7 @@ function initLogout() {
             }
             return;
         }
+        // Swal.fire renvoie une Promise : then() reçoit le choix de l'utilisateur (result.isConfirmed).
         Swal.fire({
             title: i18n.t('nav.logout'),
             text: 'Voulez-vous vraiment vous déconnecter ?',
@@ -132,6 +140,7 @@ function initDarkMode() {
     if (isDark) document.body.classList.add('dark-mode');
     updateDarkIcon(btn, isDark);
     btn.addEventListener('click', () => {
+        // toggle ajoute/retire la classe dark-mode et renvoie le nouvel état, mémorisé dans le localStorage.
         const nowDark = document.body.classList.toggle('dark-mode');
         storage.set('theme', nowDark ? 'dark' : 'light');
         updateDarkIcon(btn, nowDark);

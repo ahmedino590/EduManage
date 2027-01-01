@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduManage — Étudiants</title>
+    <title data-i18n="titles.etudiants">EduManage — Étudiants</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
@@ -17,19 +17,19 @@
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-brand"><i class="fas fa-graduation-cap"></i><span>EduManage</span></div>
         <nav class="sidebar-nav">
-            <a href="../dashboard.html" class="sidebar-link"><i class="fas fa-chart-pie"></i><span>Tableau de bord</span></a>
-            <a href="etudiants.html" class="sidebar-link active"><i class="fas fa-user-graduate"></i><span>Étudiants</span></a>
-            <a href="enseignants.html" class="sidebar-link"><i class="fas fa-chalkboard-user"></i><span>Enseignants</span></a>
-            <a href="classes.html" class="sidebar-link"><i class="fas fa-users-rectangle"></i><span>Classes</span></a>
-            <a href="cours.html" class="sidebar-link"><i class="fas fa-book"></i><span>Cours</span></a>
-            <a href="notes.html" class="sidebar-link"><i class="fas fa-clipboard-check"></i><span>Notes</span></a>
-            <a href="inscriptions.html" class="sidebar-link"><i class="fas fa-file-signature"></i><span>Inscriptions</span></a>
+            <a href="../dashboard.html" class="sidebar-link"><i class="fas fa-chart-pie"></i><span data-i18n="nav.dashboard">Tableau de bord</span></a>
+            <a href="etudiants.html" class="sidebar-link active"><i class="fas fa-user-graduate"></i><span data-i18n="nav.etudiants">Étudiants</span></a>
+            <a href="enseignants.html" class="sidebar-link"><i class="fas fa-chalkboard-user"></i><span data-i18n="nav.enseignants">Enseignants</span></a>
+            <a href="classes.html" class="sidebar-link"><i class="fas fa-users-rectangle"></i><span data-i18n="nav.classes">Classes</span></a>
+            <a href="cours.html" class="sidebar-link"><i class="fas fa-book"></i><span data-i18n="nav.cours">Cours</span></a>
+            <a href="notes.html" class="sidebar-link"><i class="fas fa-clipboard-check"></i><span data-i18n="nav.notes">Notes</span></a>
+            <a href="inscriptions.html" class="sidebar-link"><i class="fas fa-file-signature"></i><span data-i18n="nav.inscriptions">Inscriptions</span></a>
         </nav>
     </aside>
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
     <div class="main-content">
         <header class="navbar-top">
-            <div class="navbar-left"><button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button><h1 class="navbar-title">Étudiants</h1></div>
+            <div class="navbar-left"><button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button><h1 class="navbar-title" data-i18n="nav.etudiants">Étudiants</h1></div>
             <div class="navbar-right">
                 <select class="lang-select-nav" id="langSelectNav"><option value="fr">FR</option><option value="ar">AR</option><option value="en">EN</option></select>
                 <button class="btn-icon" id="darkModeBtn"><i class="fas fa-moon"></i></button>
@@ -38,23 +38,23 @@
             </div>
         </header>
         <main class="page-content">
-            <div class="page-header"><div><h2><i class="fas fa-user-graduate me-2"></i>Liste des étudiants</h2><div class="subtitle">Total : <strong id="totalCount">0</strong></div></div><button class="btn btn-primary" id="addBtn"><i class="fas fa-plus me-1"></i>Nouvel étudiant</button></div>
+            <div class="page-header"><div><h2><i class="fas fa-user-graduate me-2"></i><span data-i18n="pages.etudiantsList">Liste des étudiants</span></h2><div class="subtitle"><span data-i18n="common.total">Total :</span> <strong id="totalCount">0</strong></div></div><button class="btn btn-primary" id="addBtn"><i class="fas fa-plus me-1"></i><span data-i18n="pages.newEtudiant">Nouvel étudiant</span></button></div>
             <div class="card-toolbar">
-                <div class="search-box"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Rechercher nom, email, ID..."></div>
-                <select id="filterClasse"><option value="all">Toutes les classes</option></select>
-                <select id="filterStatut"><option value="all">Tous les statuts</option><option value="Actif">Actif</option><option value="Inactif">Inactif</option><option value="Diplômé">Diplômé</option></select>
-                <button class="btn btn-outline-secondary" id="resetFilters"><i class="fas fa-rotate"></i> Réinitialiser</button>
+                <div class="search-box"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Rechercher nom, email, ID..." data-i18n="search.nomEmail"></div>
+                <select id="filterClasse"><option value="all" data-i18n="filters.allClasses">Toutes les classes</option></select>
+                <select id="filterStatut"><option value="all" data-i18n="filters.allStatuts">Tous les statuts</option><option value="Actif" data-i18n="options.actif">Actif</option><option value="Inactif" data-i18n="options.inactif">Inactif</option><option value="Diplômé" data-i18n="options.diplome">Diplômé</option></select>
+                <button class="btn btn-outline-secondary" id="resetFilters"><i class="fas fa-rotate"></i> <span data-i18n="common.reset">Réinitialiser</span></button>
                 <button class="btn btn-outline-success" id="exportCsvBtn"><i class="fas fa-file-csv"></i> CSV</button>
             </div>
             <div class="table-wrapper">
                 <table class="table table-hover">
-                    <thead><tr><th onclick="sortBy('id')">ID</th><th onclick="sortBy('nom')">Étudiant</th><th>Classe</th><th onclick="sortBy('telephone')">Téléphone</th><th onclick="sortBy('statut')">Statut</th><th class="text-end">Actions</th></tr></thead>
+                    <thead><tr><th onclick="sortBy('id')" data-i18n="fields.id">ID</th><th onclick="sortBy('nom')" data-i18n="fields.etudiant">Étudiant</th><th data-i18n="fields.classe">Classe</th><th onclick="sortBy('telephone')" data-i18n="fields.telephone">Téléphone</th><th onclick="sortBy('statut')" data-i18n="fields.statut">Statut</th><th class="text-end" data-i18n="common.actions">Actions</th></tr></thead>
                     <tbody id="tableBody"></tbody>
                 </table>
                 <div class="table-footer">
                     <div id="paginationInfo">0 étudiant</div>
                     <div class="d-flex align-items-center gap-3">
-                        <select id="perPageSelect" class="form-select form-select-sm" style="width:auto"><option value="10">10 / page</option><option value="25">25 / page</option><option value="50">50 / page</option></select>
+                        <select id="perPageSelect" class="form-select form-select-sm" style="width:auto"><option value="10" data-i18n="common.perPage10">10 / page</option><option value="25" data-i18n="common.perPage25">25 / page</option><option value="50" data-i18n="common.perPage50">50 / page</option></select>
                         <nav><ul class="pagination pagination-sm mb-0" id="paginationControls"></ul></nav>
                     </div>
                 </div>
@@ -66,25 +66,25 @@
 <div class="modal fade" id="formModal" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
-            <div class="modal-header bg-primary text-white"><h5 class="modal-title" id="formModalTitle">Nouvel étudiant</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+            <div class="modal-header bg-primary text-white"><h5 class="modal-title" id="formModalTitle" data-i18n="pages.newEtudiant">Nouvel étudiant</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
             <div class="modal-body">
                 <form id="etudiantForm" novalidate>
                     <input type="hidden" id="editId">
                     <div class="row g-3">
-                        <div class="col-md-6"><label class="form-label">Nom *</label><input type="text" class="form-control" id="fNom" required><small class="error-message" id="errNom"></small></div>
-                        <div class="col-md-6"><label class="form-label">Prénom *</label><input type="text" class="form-control" id="fPrenom" required><small class="error-message" id="errPrenom"></small></div>
-                        <div class="col-md-6"><label class="form-label">Email *</label><input type="email" class="form-control" id="fEmail" required><small class="error-message" id="errEmail"></small></div>
-                        <div class="col-md-6"><label class="form-label">Téléphone *</label><input type="tel" class="form-control" id="fTelephone" required><small class="error-message" id="errTelephone"></small></div>
-                        <div class="col-md-6"><label class="form-label">Date naissance *</label><input type="date" class="form-control" id="fDateNaissance" required><small class="error-message" id="errDateNaissance"></small></div>
-                        <div class="col-md-6"><label class="form-label">Genre</label><select class="form-select" id="fGenre"><option value="M">Masculin</option><option value="F">Féminin</option></select></div>
-                        <div class="col-md-6"><label class="form-label">Classe *</label><select class="form-select" id="fClasseId" required><option value="">-- Choisir --</option></select><small class="error-message" id="errClasseId"></small></div>
-                        <div class="col-md-6"><label class="form-label">Statut</label><select class="form-select" id="fStatut"><option value="Actif">Actif</option><option value="Inactif">Inactif</option><option value="Diplômé">Diplômé</option></select></div>
-                        <div class="col-md-6"><label class="form-label">Date inscription</label><input type="date" class="form-control" id="fDateInscription"></div>
-                        <div class="col-md-6"><label class="form-label">Adresse *</label><input type="text" class="form-control" id="fAdresse" required><small class="error-message" id="errAdresse"></small></div>
+                        <div class="col-md-6"><label class="form-label" data-i18n="fields.nomReq">Nom *</label><input type="text" class="form-control" id="fNom" required><small class="error-message" id="errNom"></small></div>
+                        <div class="col-md-6"><label class="form-label" data-i18n="fields.prenomReq">Prénom *</label><input type="text" class="form-control" id="fPrenom" required><small class="error-message" id="errPrenom"></small></div>
+                        <div class="col-md-6"><label class="form-label" data-i18n="fields.emailReq">Email *</label><input type="email" class="form-control" id="fEmail" required><small class="error-message" id="errEmail"></small></div>
+                        <div class="col-md-6"><label class="form-label" data-i18n="fields.telephoneReq">Téléphone *</label><input type="tel" class="form-control" id="fTelephone" required><small class="error-message" id="errTelephone"></small></div>
+                        <div class="col-md-6"><label class="form-label" data-i18n="fields.dateNaissanceReq">Date naissance *</label><input type="date" class="form-control" id="fDateNaissance" required><small class="error-message" id="errDateNaissance"></small></div>
+                        <div class="col-md-6"><label class="form-label" data-i18n="fields.genre">Genre</label><select class="form-select" id="fGenre"><option value="M" data-i18n="options.male">Masculin</option><option value="F" data-i18n="options.female">Féminin</option></select></div>
+                        <div class="col-md-6"><label class="form-label" data-i18n="fields.classeReq">Classe *</label><select class="form-select" id="fClasseId" required><option value="" data-i18n="common.choose">-- Choisir --</option></select><small class="error-message" id="errClasseId"></small></div>
+                        <div class="col-md-6"><label class="form-label" data-i18n="fields.statut">Statut</label><select class="form-select" id="fStatut"><option value="Actif" data-i18n="options.actif">Actif</option><option value="Inactif" data-i18n="options.inactif">Inactif</option><option value="Diplômé" data-i18n="options.diplome">Diplômé</option></select></div>
+                        <div class="col-md-6"><label class="form-label" data-i18n="fields.dateInscription">Date inscription</label><input type="date" class="form-control" id="fDateInscription"></div>
+                        <div class="col-md-6"><label class="form-label" data-i18n="fields.adresseReq">Adresse *</label><input type="text" class="form-control" id="fAdresse" required><small class="error-message" id="errAdresse"></small></div>
                     </div>
                 </form>
             </div>
-            <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button><button class="btn btn-primary" id="saveEtudiantBtn"><i class="fas fa-save me-1"></i>Enregistrer</button></div>
+            <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal" data-i18n="common.cancel">Annuler</button><button class="btn btn-primary" id="saveEtudiantBtn"><i class="fas fa-save me-1"></i><span data-i18n="common.save">Enregistrer</span></button></div>
         </div>
     </div>
 </div>
@@ -92,9 +92,9 @@
 <div class="modal fade" id="deleteModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-            <div class="modal-header bg-danger text-white"><h5 class="modal-title">Confirmer la suppression</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
-            <div class="modal-body"><p>Voulez-vous vraiment supprimer :</p><p class="fw-bold text-danger" id="deleteName"></p></div>
-            <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button><button class="btn btn-danger" id="confirmDeleteBtn">Supprimer</button></div>
+            <div class="modal-header bg-danger text-white"><h5 class="modal-title" data-i18n="common.confirmDelete">Confirmer la suppression</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body"><p data-i18n="common.deleteQuestion">Voulez-vous vraiment supprimer :</p><p class="fw-bold text-danger" id="deleteName"></p></div>
+            <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal" data-i18n="common.cancel">Annuler</button><button class="btn btn-danger" id="confirmDeleteBtn" data-i18n="common.delete">Supprimer</button></div>
         </div>
     </div>
 </div>

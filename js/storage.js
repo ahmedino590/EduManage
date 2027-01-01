@@ -5,6 +5,7 @@
  * Préfixe "edumanage_" pour éviter les collisions
  */
 
+// Toutes les lectures/écritures passent par cette classe : JSON.stringify pour écrire, JSON.parse pour lire.
 class StorageManager {
     // Initialise l’objet avec les valeurs reçues ou par défaut.
     constructor(prefix = 'edumanage_') {
@@ -27,6 +28,7 @@ class StorageManager {
      */
     set(key, value) {
         try {
+            // localStorage ne stocke que du texte : l'objet ou le tableau est converti en chaîne JSON.
             const serialized = JSON.stringify(value);
             localStorage.setItem(this._key(key), serialized);
             return true;
@@ -44,8 +46,10 @@ class StorageManager {
      */
     get(key, defaultValue = null) {
         try {
+            // getItem renvoie null si la clé n'existe pas : on renvoie alors la valeur par défaut.
             const raw = localStorage.getItem(this._key(key));
             if (raw === null) return defaultValue;
+            // JSON.parse reconvertit le texte en objet ; le try/catch protège contre un JSON abîmé.
             return JSON.parse(raw);
         } catch (error) {
             console.error(`[StorageManager] Erreur get(${key}):`, error);
@@ -74,6 +78,7 @@ class StorageManager {
      * Vide toutes les clés préfixées
      */
     clearAll() {
+        // On collecte d'abord les clés puis on les supprime : supprimer pendant la boucle décalerait les index.
         const keysToRemove = [];
         for (let i = 0; i < localStorage.length; i++) {
             const key = localStorage.key(i);
@@ -101,4 +106,5 @@ class StorageManager {
 }
 
 // Instance unique exportée globalement
+// Les autres fichiers l'utilisent directement : storage.get('cours', []), storage.set('cours', liste)...
 const storage = new StorageManager('edumanage_');
