@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title data-i18n="titles.classes">EduManage — Classes</title>
+    <title>EduManage — Classes</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
@@ -18,15 +18,15 @@
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-brand"><i class="fas fa-graduation-cap"></i><span>EduManage</span></div>
         <nav class="sidebar-nav">
-            <div class="sidebar-section" data-i18n="nav.menu">Menu</div>
-            <a href="../dashboard.html" class="sidebar-link"><i class="fas fa-chart-pie"></i><span data-i18n="nav.dashboard">Tableau de bord</span></a>
-            <div class="sidebar-section" data-i18n="nav.gestion">Gestion</div>
-            <a href="etudiants.html" class="sidebar-link"><i class="fas fa-user-graduate"></i><span data-i18n="nav.etudiants">Étudiants</span></a>
-            <a href="enseignants.html" class="sidebar-link"><i class="fas fa-chalkboard-user"></i><span data-i18n="nav.enseignants">Enseignants</span></a>
-            <a href="classes.html" class="sidebar-link active"><i class="fas fa-users-rectangle"></i><span data-i18n="nav.classes">Classes</span></a>
-            <a href="cours.html" class="sidebar-link"><i class="fas fa-book"></i><span data-i18n="nav.cours">Cours</span></a>
-            <a href="notes.html" class="sidebar-link"><i class="fas fa-clipboard-check"></i><span data-i18n="nav.notes">Notes</span></a>
-            <a href="inscriptions.html" class="sidebar-link"><i class="fas fa-file-signature"></i><span data-i18n="nav.inscriptions">Inscriptions</span></a>
+            <div class="sidebar-section">Menu</div>
+            <a href="../dashboard.html" class="sidebar-link"><i class="fas fa-chart-pie"></i><span>Tableau de bord</span></a>
+            <div class="sidebar-section">Gestion</div>
+            <a href="etudiants.html" class="sidebar-link"><i class="fas fa-user-graduate"></i><span>Étudiants</span></a>
+            <a href="enseignants.html" class="sidebar-link"><i class="fas fa-chalkboard-user"></i><span>Enseignants</span></a>
+            <a href="classes.html" class="sidebar-link active"><i class="fas fa-users-rectangle"></i><span>Classes</span></a>
+            <a href="cours.html" class="sidebar-link"><i class="fas fa-book"></i><span>Cours</span></a>
+            <a href="notes.html" class="sidebar-link"><i class="fas fa-clipboard-check"></i><span>Notes</span></a>
+            <a href="inscriptions.html" class="sidebar-link"><i class="fas fa-file-signature"></i><span>Inscriptions</span></a>
         </nav>
     </aside>
 
@@ -36,7 +36,7 @@
         <header class="navbar-top">
             <div class="navbar-left">
                 <button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
-                <h1 class="navbar-title" data-i18n="nav.classes">Classes</h1>
+                <h1 class="navbar-title">Classes</h1>
             </div>
             <div class="navbar-right">
                 <select class="lang-select-nav" id="langSelectNav">
@@ -57,34 +57,34 @@
         <main class="page-content">
             <div class="page-header">
                 <div>
-                    <h2><i class="fas fa-users-rectangle me-2"></i><span data-i18n="pages.classesList">Liste des classes</span></h2>
-                    <div class="subtitle"><span data-i18n="common.total">Total :</span> <strong id="totalCount">0</strong></div>
+                    <h2><i class="fas fa-users-rectangle me-2"></i>Liste des classes</h2>
+                    <div class="subtitle">Total : <strong id="totalCount">0</strong></div>
                 </div>
                 <button class="btn btn-primary" id="addBtn">
-                    <i class="fas fa-plus me-1"></i><span data-i18n="pages.newClasse">Nouvelle classe</span>
+                    <i class="fas fa-plus me-1"></i>Nouvelle classe
                 </button>
             </div>
 
             <div class="card-toolbar">
                 <div class="search-box">
                     <i class="fas fa-search"></i>
-                    <input type="text" id="searchInput" placeholder="Rechercher nom, filière, ID..." data-i18n="search.nomFiliere">
+                    <input type="text" id="searchInput" placeholder="Rechercher nom, filière, ID...">
                 </div>
                 <select id="filterFiliere">
-                    <option value="all" data-i18n="filters.allFilieres">Toutes les filières</option>
-                    <option value="Informatique" data-i18n="options.informatique">Informatique</option>
-                    <option value="Génie Civil" data-i18n="options.genieCivil">Génie Civil</option>
-                    <option value="Gestion" data-i18n="options.gestion">Gestion</option>
-                    <option value="Électromécanique" data-i18n="options.electromecanique">Électromécanique</option>
+                    <option value="all">Toutes les filières</option>
+                    <option value="Informatique">Informatique</option>
+                    <option value="Génie Civil">Génie Civil</option>
+                    <option value="Gestion">Gestion</option>
+                    <option value="Électromécanique">Électromécanique</option>
                 </select>
                 <select id="filterNiveau">
-                    <option value="all" data-i18n="filters.allNiveaux">Tous les niveaux</option>
-                    <option value="1ère année" data-i18n="options.annee1">1ère année</option>
-                    <option value="2ème année" data-i18n="options.annee2">2ème année</option>
-                    <option value="3ème année" data-i18n="options.annee3">3ème année</option>
+                    <option value="all">Tous les niveaux</option>
+                    <option value="1ère année">1ère année</option>
+                    <option value="2ème année">2ème année</option>
+                    <option value="3ème année">3ème année</option>
                 </select>
                 <button class="btn btn-outline-secondary" id="resetFilters">
-                    <i class="fas fa-rotate"></i> <span data-i18n="common.reset">Réinitialiser</span>
+                    <i class="fas fa-rotate"></i> Réinitialiser
                 </button>
                 <button class="btn btn-outline-success" id="exportCsvBtn">
                     <i class="fas fa-file-csv"></i> CSV
@@ -95,12 +95,12 @@
                 <table class="table table-hover">
                     <thead>
                         <tr>
-                            <th onclick="sortBy('id')" data-i18n="fields.id">ID</th>
-                            <th onclick="sortBy('nom')" data-i18n="fields.nom">Nom</th>
-                            <th onclick="sortBy('niveau')" data-i18n="fields.niveau">Niveau</th>
-                            <th onclick="sortBy('filiere')" data-i18n="fields.filiere">Filière</th>
-                            <th data-i18n="fields.effectif">Effectif</th>
-                            <th class="text-end" data-i18n="common.actions">Actions</th>
+                            <th onclick="sortBy('id')">ID</th>
+                            <th onclick="sortBy('nom')">Nom</th>
+                            <th onclick="sortBy('niveau')">Niveau</th>
+                            <th onclick="sortBy('filiere')">Filière</th>
+                            <th>Effectif</th>
+                            <th class="text-end">Actions</th>
                         </tr>
                     </thead>
                     <tbody id="tableBody"></tbody>
@@ -110,9 +110,9 @@
                     <div id="paginationInfo">0 classe</div>
                     <div class="d-flex align-items-center gap-3">
                         <select id="perPageSelect" class="form-select form-select-sm" style="width:auto">
-                            <option value="10" data-i18n="common.perPage10">10 / page</option>
-                            <option value="25" data-i18n="common.perPage25">25 / page</option>
-                            <option value="50" data-i18n="common.perPage50">50 / page</option>
+                            <option value="10">10 / page</option>
+                            <option value="25">25 / page</option>
+                            <option value="50">50 / page</option>
                         </select>
                         <nav><ul class="pagination pagination-sm mb-0" id="paginationControls"></ul></nav>
                     </div>
@@ -127,7 +127,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title" id="formModalTitle"><i class="fas fa-plus me-2"></i><span data-i18n="pages.newClasse">Nouvelle classe</span></h5>
+                <h5 class="modal-title" id="formModalTitle"><i class="fas fa-plus me-2"></i>Nouvelle classe</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -135,33 +135,33 @@
                     <input type="hidden" id="editId">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label" data-i18n="fields.nomReq">Nom *</label>
+                            <label class="form-label">Nom *</label>
                             <input type="text" class="form-control" id="fNom" required>
                             <small class="error-message" id="errNom"></small>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label" data-i18n="fields.niveauReq">Niveau *</label>
+                            <label class="form-label">Niveau *</label>
                             <select class="form-select" id="fNiveau" required>
-                                <option value="" data-i18n="common.choose">-- Choisir --</option>
-                                <option value="1ère année" data-i18n="options.annee1">1ère année</option>
-                                <option value="2ème année" data-i18n="options.annee2">2ème année</option>
-                                <option value="3ème année" data-i18n="options.annee3">3ème année</option>
+                                <option value="">-- Choisir --</option>
+                                <option value="1ère année">1ère année</option>
+                                <option value="2ème année">2ème année</option>
+                                <option value="3ème année">3ème année</option>
                             </select>
                             <small class="error-message" id="errNiveau"></small>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label" data-i18n="fields.filiereReq">Filière *</label>
+                            <label class="form-label">Filière *</label>
                             <select class="form-select" id="fFiliere" required>
-                                <option value="" data-i18n="common.choose">-- Choisir --</option>
-                                <option value="Informatique" data-i18n="options.informatique">Informatique</option>
-                                <option value="Génie Civil" data-i18n="options.genieCivil">Génie Civil</option>
-                                <option value="Gestion" data-i18n="options.gestion">Gestion</option>
-                                <option value="Électromécanique" data-i18n="options.electromecanique">Électromécanique</option>
+                                <option value="">-- Choisir --</option>
+                                <option value="Informatique">Informatique</option>
+                                <option value="Génie Civil">Génie Civil</option>
+                                <option value="Gestion">Gestion</option>
+                                <option value="Électromécanique">Électromécanique</option>
                             </select>
                             <small class="error-message" id="errFiliere"></small>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label" data-i18n="fields.capaciteReq">Capacité *</label>
+                            <label class="form-label">Capacité *</label>
                             <input type="number" class="form-control" id="fCapacite" min="1" max="100" required>
                             <small class="error-message" id="errCapacite"></small>
                         </div>
@@ -169,8 +169,8 @@
                 </form>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-secondary" data-bs-dismiss="modal" data-i18n="common.cancel">Annuler</button>
-                <button class="btn btn-primary" id="saveClasseBtn"><i class="fas fa-save me-1"></i><span data-i18n="common.save">Enregistrer</span></button>
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button class="btn btn-primary" id="saveClasseBtn"><i class="fas fa-save me-1"></i>Enregistrer</button>
             </div>
         </div>
     </div>
@@ -181,16 +181,16 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header bg-danger text-white">
-                <h5 class="modal-title"><i class="fas fa-triangle-exclamation me-2"></i><span data-i18n="common.confirmDelete">Confirmer la suppression</span></h5>
+                <h5 class="modal-title"><i class="fas fa-triangle-exclamation me-2"></i>Confirmer la suppression</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <p data-i18n="common.deleteQuestion">Voulez-vous vraiment supprimer :</p>
+                <p>Voulez-vous vraiment supprimer :</p>
                 <p class="fw-bold text-danger" id="deleteName"></p>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-secondary" data-bs-dismiss="modal" data-i18n="common.cancel">Annuler</button>
-                <button class="btn btn-danger" id="confirmDeleteBtn" data-i18n="common.delete">Supprimer</button>
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button class="btn btn-danger" id="confirmDeleteBtn">Supprimer</button>
             </div>
         </div>
     </div>

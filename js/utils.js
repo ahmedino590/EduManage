@@ -1,10 +1,8 @@
 // js/utils.js — Fonctions réutilisables : formats, identifiants, rôles et contrôles.
-// Objet littéral qui regroupe des fonctions utilitaires : on les appelle avec Utils.nomDeLaFonction(...).
 const Utils = {
     // Formate une date.
     formatDate(iso, locale = 'fr-FR') {
         if (!iso) return '-';
-        // toLocaleDateString affiche la date au format local (jj/mm/aaaa pour fr-FR).
         try { return new Date(iso).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }); }
         catch { return '-'; }
     },
@@ -14,25 +12,20 @@ const Utils = {
     formatMoney(n) { return `${Utils.formatNumber(n)} DH`; },
     // Retarde une fonction tant que les appels continuent.
     debounce(fn, delay = 300) {
-        // Fermeture (closure) : timer reste mémorisé entre les appels. Chaque appel annule le minuteur précédent
-        // (clearTimeout) et en relance un : fn ne s'exécute que si l'utilisateur arrête de taper pendant « delay » ms.
         let timer;
         return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn.apply(this, args), delay); };
     },
     // Génère un identifiant avec préfixe.
     generateId(prefix = 'ID') {
-        // Id = préfixe + 4 derniers chiffres de l'heure (Date.now) + 3 chiffres aléatoires, ex. ETU4821037.
         const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
         return `${prefix}${Date.now().toString().slice(-4)}${random}`;
     },
     // Retourne les initiales d’un nom.
     initials(name = '') {
-        // split découpe en mots, filter(Boolean) retire les vides, slice(0, 2) garde 2 mots, map prend la 1re lettre.
         return name.split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
     },
     // Neutralise le HTML saisi (protection XSS).
     escapeHtml(str = '') {
-        // Astuce : textContent écrit le texte brut, innerHTML le relit avec < > & transformés en entités HTML.
         const div = document.createElement('div'); div.textContent = str; return div.innerHTML;
     },
     // Couleur selon la note.
@@ -45,7 +38,6 @@ const Utils = {
 };
 
 /* ============ RÔLES ============ */
-// Fonctions fléchées ajoutées à l'objet Utils ; « ?. » évite une erreur quand personne n'est connecté.
 Utils.getRole = () => { try { return auth.getCurrentUser()?.role || null; } catch { return null; } };
 // Est-ce un administrateur ?
 Utils.isAdmin = () => Utils.getRole() === 'admin';
@@ -63,7 +55,6 @@ Utils.applyRoleNavigation = () => {
     const role = Utils.getRole();
     if (role === 'admin') return;
 
-    // Fonction interne : cache les liens du menu dont l'adresse contient l'un des noms de fichiers donnés.
     const hideByHref = (filenames) => {
         document.querySelectorAll('.sidebar-link').forEach(link => {
             const href = link.getAttribute('href') || '';
@@ -95,7 +86,6 @@ Utils.bloquerSiLie = (type, id) => {
         cours: [['notes', 'coursId']],
         classes: [['etudiants', 'classeId'], ['cours', 'classeId'], ['inscriptions', 'classeId']]
     };
-    // filter garde les listes où au moins un élément (some) pointe vers cet id ; map ne garde que le nom de la liste.
     const utilises = (liens[type] || [])
         .filter(([liste, champ]) => (storage.get(liste, []) || []).some(x => x[champ] === id))
         .map(([liste]) => liste);
